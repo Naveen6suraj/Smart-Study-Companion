@@ -1,0 +1,6 @@
+{
+  "name": "Smart Study",
+  "description": "Premium AI student platform. Contextual PDF chat, automated study planning, flashcard generator with space repetition, adaptive quizzes, and an dynamic AI oral viva coach.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

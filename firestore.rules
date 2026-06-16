@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function checking active token owner
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Helper validating standard alphanumeric string inputs
+    function isValidName(name) {
+      return name is string && name.size() > 0 && name.size() <= 100;
+    }
+
+    // 1. Users Schema
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+      allow create: if request.auth != null 
+                    && request.resource.data.uid == request.auth.uid
+                    && isValidName(request.resource.data.name);
+    }
+
+    // 2. Syllabus & Documents Schema
+    match /documents/{docId} {
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow write: if request.auth != null && request.resource.data.userId == request.auth.uid;
+    }
+
+    // 3. AI Generated Notes Integration
+    match /notes/{noteId} {
+      allow read, write: if request.auth != null && (
+        resource == null || resource.data.userId == request.auth.uid
+      );
+    }
+
+    // 4. Interactive Quiz Assessments Records
+    match /quizzes/{quizId} {
+      allow read, write: if request.auth != null && (
+        resource == null || resource.data.userId == request.auth.uid
+      );
+    }
+
+    // 5. Flashcards + SM-2 Iterative Mastery Decks
+    match /flashcards/{cardId} {
+      allow read, write: if request.auth != null && (
+        resource == null || resource.data.userId == request.auth.uid
+      );
+    }
+
+    // 6. Viva-Voce Practice Coaching Sessions
+    match /viva_sessions/{sessionId} {
+      allow read, write: if request.auth != null && (
+        resource == null || resource.data.userId == request.auth.uid
+      );
+    }
+
+    // 7. Multi-Agent Memories Store
+    match /agent_memories/{memoryId} {
+      allow read, write: if request.auth != null && (
+        resource == null || resource.data.userId == request.auth.uid
+      );
+    }
+
+    // 8. Platform Usage Analytics Log
+    match /analytics/{logId} {
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if false; // Logs are write-once read-only for tamper protection
+    }
+
+    // 9. Sync & Device Settings
+    match /settings/{settingsId} {
+      allow read, write: if request.auth != null && settingsId == request.auth.uid;
+    }
+  }
+}
